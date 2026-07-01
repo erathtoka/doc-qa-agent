@@ -1,10 +1,11 @@
-"""Day 1 CLI chat; Day 2 refactored to use DeepSeekClient."""
+"""Day 1 CLI chat; Day 3 uses system prompt from prompts.py."""
 
 import sys
 
 import requests
 
 from deepseek_client import DeepSeekClient
+from prompts import SYSTEM_PROMPT
 
 
 def main() -> None:
@@ -14,7 +15,7 @@ def main() -> None:
         print(f"Error: {e}")
         sys.exit(1)
 
-    messages: list[dict] = []
+    messages: list[dict] = [{"role": "system", "content": SYSTEM_PROMPT}]
     print("DeepSeek Chat (type 'exit' or 'quit' to leave)\n")
 
     while True:

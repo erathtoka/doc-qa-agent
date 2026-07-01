@@ -1,46 +1,20 @@
-"""Day 1: CLI chat with DeepSeek API."""
+"""Day 1 CLI chat; Day 2 refactored to use DeepSeekClient."""
 
-import os
 import sys
 
 import requests
-from dotenv import load_dotenv
 
-API_URL = "https://api.deepseek.com/chat/completions"
-MODEL = "deepseek-chat"
-
-
-def get_api_key() -> str:
-    load_dotenv()
-    api_key = os.getenv("DEEPSEEK_API_KEY")
-    if not api_key:
-        print("Error: DEEPSEEK_API_KEY not set. Copy .env.example to .env and add your key.")
-        sys.exit(1)
-    return api_key
-
-
-def chat(messages: list[dict], api_key: str) -> str:
-    response = requests.post(
-        API_URL,
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-        },
-        json={
-            "model": MODEL,
-            "messages": messages,
-        },
-        timeout=60,
-    )
-    response.raise_for_status()
-    data = response.json()
-    return data["choices"][0]["message"]["content"]
+from deepseek_client import DeepSeekClient
 
 
 def main() -> None:
-    api_key = get_api_key()
-    messages: list[dict] = []
+    try:
+        client = DeepSeekClient()
+    except ValueError as e:
+        print(f"Error: {e}")
+        sys.exit(1)
 
+    messages: list[dict] = []
     print("DeepSeek Chat (type 'exit' or 'quit' to leave)\n")
 
     while True:
@@ -59,7 +33,7 @@ def main() -> None:
         messages.append({"role": "user", "content": user_input})
 
         try:
-            reply = chat(messages, api_key)
+            reply = client.chat(messages)
         except requests.HTTPError as e:
             print(f"API error: {e.response.status_code} {e.response.text}")
             messages.pop()

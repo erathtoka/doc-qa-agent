@@ -1,6 +1,9 @@
 # doc-qa-agent
 
-基于 DeepSeek API 的文档问答 Agent 项目。Day 1 实现命令行多轮对话。
+基于 DeepSeek API 的文档问答 Agent 项目。
+
+- **Day 1**：命令行多轮对话
+- **Day 2**：DeepSeekClient 类封装 + FastAPI `/chat` 接口
 
 ## 环境要求
 
@@ -26,7 +29,7 @@ pip install -r requirements.txt
 
 ```bash
 copy .env.example .env   # Windows
-cp .env.example .env   # macOS / Linux
+cp .env.example .env     # macOS / Linux
 ```
 
 编辑 `.env`：
@@ -39,22 +42,58 @@ DEEPSEEK_API_KEY=sk-your-real-key
 
 ## 运行
 
+### 方式 1：命令行（Day 1）
+
 ```bash
 python chat.py
 ```
 
-进入交互模式后输入问题，输入 `exit` 或 `quit` 退出。
+输入问题，输入 `exit` 或 `quit` 退出。
 
-## Day 1 文件说明
+### 方式 2：HTTP 接口（Day 2）
+
+启动服务：
+
+```bash
+uvicorn app:app --reload
+```
+
+浏览器打开文档：http://127.0.0.1:8000/docs
+
+**健康检查：**
+
+```bash
+GET http://127.0.0.1:8000/health
+```
+
+**提问：**
+
+```bash
+POST http://127.0.0.1:8000/chat
+Content-Type: application/json
+
+{"question": "用一句话介绍什么是RAG"}
+```
+
+PowerShell 快速测试：
+
+```powershell
+Invoke-RestMethod -Uri http://127.0.0.1:8000/chat -Method Post -ContentType "application/json" -Body '{"question":"你好"}'
+```
+
+## 项目结构
 
 | 文件 | 说明 |
 |------|------|
-| `chat.py` | 命令行问答，调用 DeepSeek `deepseek-chat` 模型 |
+| `deepseek_client.py` | DeepSeekClient 类，封装 API 调用 |
+| `chat.py` | 命令行多轮对话 |
+| `app.py` | FastAPI 服务，`POST /chat` |
+| `docs/test_cases.md` | 测试用例（Day 2） |
 | `.env.example` | 环境变量示例 |
 | `requirements.txt` | Python 依赖 |
-| `.gitignore` | Git 忽略规则 |
 
 ## API 说明
 
-- 接口：`https://api.deepseek.com/chat/completions`
+- DeepSeek 接口：`https://api.deepseek.com/chat/completions`
 - 模型：`deepseek-chat`
+- 本地服务默认：`http://127.0.0.1:8000`

@@ -5,6 +5,7 @@
 - **Day 1**：命令行多轮对话
 - **Day 2**：DeepSeekClient 类封装 + FastAPI `/chat` 接口
 - **Day 3**：System Prompt + 请求日志 + Postman 测试集
+- **Day 4**：简单 RAG（txt 文档检索 + `/chat/rag`）
 
 ## 环境要求
 
@@ -49,56 +50,61 @@ DEEPSEEK_API_KEY=sk-your-real-key
 python chat.py
 ```
 
-输入问题，输入 `exit` 或 `quit` 退出。Day 3 起默认使用 `prompts.py` 中的系统提示词。
-
 ### 方式 2：HTTP 接口（Day 2+）
-
-启动服务：
 
 ```bash
 uvicorn app:app --reload
 ```
 
-浏览器打开文档：http://127.0.0.1:8000/docs
+浏览器打开：http://127.0.0.1:8000/docs
 
-**健康检查：**
+### 方式 3：RAG 文档问答（Day 4）
 
-```bash
-GET http://127.0.0.1:8000/health
-```
-
-**提问：**
+默认读取 `data/sample.txt`，调用：
 
 ```bash
-POST http://127.0.0.1:8000/chat
+POST http://127.0.0.1:8000/chat/rag
 Content-Type: application/json
 
-{"question": "用一句话介绍什么是RAG"}
+{"question": "DocQA企业版多少钱？"}
 ```
 
-终端会打印请求日志，例如 `question_len=12`、`answer_len=80`。
+响应示例：
+
+```json
+{
+  "answer": "企业版 9999 元/年...",
+  "sources": ["...检索到的文档片段..."]
+}
+```
 
 ## 项目结构
 
 | 文件 | 说明 |
 |------|------|
-| `prompts.py` | 系统 Prompt（Day 3） |
-| `deepseek_client.py` | DeepSeekClient 类，封装 API 调用 |
+| `data/sample.txt` | RAG 示例文档 |
+| `rag.py` | 文档加载、切块、关键词检索 |
+| `prompts.py` | 普通 Prompt + RAG Prompt 模板 |
+| `deepseek_client.py` | DeepSeekClient 类 |
+| `app.py` | FastAPI：`/chat`、`/chat/rag` |
 | `chat.py` | 命令行多轮对话 |
-| `app.py` | FastAPI 服务，`POST /chat` |
-| `docs/test_cases.md` | 测试用例（15 条） |
-| `docs/test_report.md` | 测试报告模板 |
+| `docs/test_cases.md` | 测试用例（20 条） |
+| `docs/test_report.md` | 测试报告 |
 | `docs/postman/` | Postman Collection |
-| `.env.example` | 环境变量示例 |
-| `requirements.txt` | Python 依赖 |
 
-## API 说明
+## RAG 流程（Day 4）
 
-- DeepSeek 接口：`https://api.deepseek.com/chat/completions`
-- 模型：`deepseek-chat`
-- 本地服务默认：`http://127.0.0.1:8000`
+```text
+用户提问 → 从 sample.txt 检索相关段落 → 拼入 Prompt → DeepSeek 生成回答
+```
 
 ## Postman 测试
 
-导入 `docs/postman/doc-qa-agent.postman_collection.json`，先启动 `uvicorn`，再逐个 Send 请求。
+导入 `docs/postman/doc-qa-agent.postman_collection.json`，包含 `/chat/rag` 请求。
+
+## API 说明
+
+- DeepSeek：`https://api.deepseek.com/chat/completions`
+- 模型：`deepseek-chat`
+- 本地：`http://127.0.0.1:8000`
 

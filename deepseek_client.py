@@ -41,3 +41,10 @@ class DeepSeekClient:
             messages.append({"role": "system", "content": effective_prompt})
         messages.append({"role": "user", "content": question})
         return self.chat(messages)
+
+    def ask_with_messages(self, user_message: str, system_prompt: str) -> str:
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_message},
+        ]
+        return self.chat(messages)
